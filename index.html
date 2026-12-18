@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rumus Bangun – Kalkulator Bangun Datar dan Bangun Ruang</title>
+<meta name="description" content="Kumpulan rumus bangun datar dan bangun ruang yang interaktif. Pilih bentuk, isi ukurannya, lihat hasil beserta langkah hitungnya.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F6F8FC; --grid:#DFE6F3; --ink:#16213E; --muted:#56627F; --line:#C9D3E6;
+  --card:#FFFFFF; --mark:#FFE066;
+  --datar:#2457E6; --datar-tint:#E3EBFF;
+  --ruang:#C2410C; --ruang-tint:#FFE8DA;
+  --accent:var(--datar); --tint:var(--datar-tint);
+  --r:6px;
+  --display:'Bricolage Grotesque','Figtree',system-ui,sans-serif;
+  --body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+body[data-view="ruang"]{--accent:var(--ruang);--tint:var(--ruang-tint)}
+body[data-view="semua"]{--accent:#16213E;--tint:#E9EDF5}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:400 16px/1.6 var(--body);background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.top{background:var(--paper);border-bottom:1.5px solid var(--ink);padding:28px 0 0}
+.top h1{margin:0;font:700 clamp(2rem,5vw,3rem)/1.05 var(--display);letter-spacing:-.02em}
+.top p{margin:8px 0 20px;color:var(--muted);max-width:52ch}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.tabs{display:flex;gap:4px}
+.tab{border:1.5px solid var(--ink);border-bottom:none;background:transparent;padding:10px 18px;cursor:pointer;border-radius:var(--r) var(--r) 0 0;font-weight:600;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--ink)}
+.tab:hover:not([aria-selected="true"]){background:var(--tint);color:var(--ink)}
+.search{margin-bottom:10px}
+.search input{width:220px;max-width:100%;padding:9px 12px;border:1.5px solid var(--ink);border-radius:var(--r);background:#fff}
+
+main{padding:28px 0 56px}
+.layout{display:grid;grid-template-columns:240px 1fr;gap:24px;align-items:start}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px;position:sticky;top:12px}
+.item{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:8px 12px 8px 8px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--card);cursor:pointer;font-weight:500}
+.item:hover{border-color:var(--ink)}
+.item[aria-current="true"]{background:var(--accent);border-color:var(--ink);color:#fff}
+.item svg{width:44px;height:36px;flex:none;background:var(--tint);border-radius:4px}
+.item[aria-current="true"] svg{background:#fff}
+.empty{color:var(--muted);padding:8px 4px}
+
+.card{background:var(--card);border:1.5px solid var(--ink);border-radius:var(--r);padding:24px}
+.card h2{margin:0;font:700 clamp(1.6rem,3.5vw,2.2rem)/1.1 var(--display);letter-spacing:-.01em;color:var(--accent)}
+.card .desc{margin:6px 0 22px;color:var(--muted);max-width:60ch}
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+figure{margin:0}
+.fig{background:var(--tint);border-radius:var(--r);padding:8px}
+.fig svg{display:block;width:100%;height:auto}
+figcaption{font-size:.85rem;color:var(--muted);margin-top:8px}
+h3{margin:0 0 12px;font:600 1.05rem/1.3 var(--body)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.field label{display:block;font-size:.9rem;font-weight:500;margin-bottom:4px}
+.field input{width:100%;padding:10px 12px;border:1.5px solid var(--ink);border-radius:var(--r);background:#fff;font-size:1.05rem}
+.field input[aria-invalid="true"]{border-color:#B42318;background:#FFF4F2}
+.field .err{color:#B42318;font-size:.85rem;min-height:1.2em;margin-top:2px}
+.opts{margin-top:14px;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;padding-top:14px;border-top:1.5px dashed var(--line)}
+.opts label,.opts .lab{font-size:.9rem;font-weight:500;margin-right:8px}
+.opts select{padding:6px 10px;border:1.5px solid var(--ink);border-radius:var(--r);background:#fff}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 12px;cursor:pointer;font-weight:500;border-right:1.5px solid var(--ink)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+
+.results{margin-top:28px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.res{border:1.5px solid var(--line);border-radius:var(--r);padding:14px 16px;background:#fff}
+.res .k{font-weight:600}
+.res .f{color:var(--muted);margin:2px 0 8px}
+.res .s{font-size:.95rem;word-break:break-word}
+.res .v{margin-top:8px;font:700 1.6rem/1.3 var(--display)}
+.res .v span{background:linear-gradient(transparent 55%,var(--mark) 55%);padding:0 .2em}
+.res.off .v{color:var(--muted);font:400 .95rem var(--body)}
+sup{font-size:.7em;line-height:0}
+
+.allgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.mini{display:block;text-align:left;width:100%;border:1.5px solid var(--ink);border-radius:var(--r);background:var(--card);padding:14px;cursor:pointer}
+.mini:hover{background:var(--tint)}
+.mini .hd{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.mini .hd svg{width:56px;height:44px;flex:none;background:var(--tint);border-radius:4px}
+.mini .nm{font:700 1.15rem/1.2 var(--display)}
+.mini .cat{font-size:.8rem;color:var(--muted)}
+.mini dl{margin:0;font-size:.92rem}
+.mini dt{display:inline;font-weight:600}
+.mini dd{display:inline;margin:0}
+.mini .row{margin-top:2px}
+.badge-datar{color:var(--datar)} .badge-ruang{color:var(--ruang)}
+
+footer{border-top:1.5px solid var(--ink);background:var(--paper);padding:18px 0;color:var(--muted);font-size:.9rem}
+
+.sh{fill:var(--tint);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.sh-top{fill:#fff}
+.sh-side{fill:color-mix(in srgb,var(--accent) 28%,#fff)}
+.hid{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-dasharray:6 5;opacity:.7;stroke-linecap:round}
+.ln{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round}
+.dot{fill:var(--accent)}
+.dl{font:600 15px var(--body);fill:var(--ink)}
+.icon .sh{stroke-width:7}
+.icon .hid{stroke-width:5}
+.icon .ln{stroke-width:7}
+
+@media (max-width:820px){
+  .layout{grid-template-columns:1fr}
+  .list{position:static;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .stage{grid-template-columns:1fr}
+  .card{padding:18px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body data-view="datar">
+<header class="top">
+  <div class="wrap">
+    <h1>Rumus Bangun</h1>
+    <p>Pilih bentuk, isi ukurannya, lalu lihat hasil beserta langkah menghitungnya.</p>
+    <div class="bar">
+      <div class="tabs" role="tablist" aria-label="Kategori">
+        <button class="tab" role="tab" data-view="datar" aria-selected="true">Bangun datar</button>
+        <button class="tab" role="tab" data-view="ruang" aria-selected="false">Bangun ruang</button>
+        <button class="tab" role="tab" data-view="semua" aria-selected="false">Semua rumus</button>
+      </div>
+      <div class="search">
+        <label class="sr" for="q" style="position:absolute;left:-9999px">Cari bentuk</label>
+        <input id="q" type="search" placeholder="Cari bentuk, mis. kerucut" autocomplete="off">
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="shapeView" class="layout">
+    <nav aria-label="Daftar bentuk"><ul class="list" id="list"></ul></nav>
+    <article class="card" id="detail"></article>
+  </div>
+  <section id="allView" hidden aria-label="Semua rumus">
+    <div class="allgrid" id="allGrid"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Gambar bersifat skematis; proporsinya mengikuti angka yang kamu isi. Hasil dibulatkan sampai 4 angka di belakang koma.</div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Format & bantuan ---------- */
+var fmt=new Intl.NumberFormat('id-ID',{maximumFractionDigits:4});
+function n(x){return fmt.format(x);}
+function num(s){var t=String(s).trim().replace(',','.');return t===''?NaN:Number(t);}
+function pos(x){return isFinite(x)&&x>0;}
+
+var PIS={
+  pi:{label:'π',v:Math.PI,s:'π'},
+  '3.14':{label:'3,14',v:3.14,s:'3,14'},
+  '22/7':{label:'22/7',v:22/7,s:'(22/7)'}
+};
+var state={view:'datar',id:'persegi',vals:{},pi:'3.14',unit:'cm',q:''};
+function pi(){return PIS[state.pi];}
+
+function F(k,h,s,f,u){return {k:k,h:h,s:s,f:f,u:u};}
+
+/* ---------- Gambar ---------- */
+var VW=360,VH=260,K=0.45;
+function box(w,h,d){
+  var sc=Math.min(220/(w+K*d),165/(h+K*d));
+  var Wd=w*sc,Hd=h*sc,O=K*d*sc;
+  var x=(VW-(Wd+O))/2,yT=(VH-(Hd+O))/2+O-4,yB=yT+Hd;
+  var svg='<polygon class="sh" points="'+x+','+yT+' '+(x+Wd)+','+yT+' '+(x+Wd)+','+yB+' '+x+','+yB+'"/>'+
+    '<polygon class="sh sh-top" points="'+x+','+yT+' '+(x+O)+','+(yT-O)+' '+(x+Wd+O)+','+(yT-O)+' '+(x+Wd)+','+yT+'"/>'+
+    '<polygon class="sh sh-side" points="'+(x+Wd)+','+yT+' '+(x+Wd+O)+','+(yT-O)+' '+(x+Wd+O)+','+(yB-O)+' '+(x+Wd)+','+yB+'"/>'+
+    '<path class="hid" d="M'+x+' '+yB+'L'+(x+O)+' '+(yB-O)+'L'+(x+Wd+O)+' '+(yB-O)+'M'+(x+O)+' '+(yB-O)+'L'+(x+O)+' '+(yT-O)+'"/>';
+  return {svg:svg,x:x,yT:yT,yB:yB,W:Wd,H:Hd,O:O};
+}
+function poly(pts,cls){return '<polygon class="'+(cls||'sh')+'" points="'+pts.map(function(p){return p[0]+','+p[1];}).join(' ')+'"/>';}
+function line(x1,y1,x2,y2,cls){return '<line class="'+(cls||'hid')+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>';}
+
+var DRAW={
+  persegi:function(v,L){
+    var s=150,x=(VW-s)/2,y=(VH-s)/2-8;
+    return '<rect class="sh" x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+'"/>'+
+      L(VW/2,y+s+20,'s = '+n(v.s))+L(x+s+8,y+s/2+5,'s','start');
+  },
+  persegipanjang:function(v,L){
+    var sc=Math.min(220/v.p,150/v.l),w=v.p*sc,h=v.l*sc,x=(VW-w)/2,y=(VH-h)/2-8;
+    return '<rect class="sh" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>'+
+      L(VW/2,y+h+20,'p = '+n(v.p))+L(x+w+8,y+h/2+5,'l = '+n(v.l),'start');
+  },
+  segitiga:function(v,L){
+    var sc=Math.min(240/v.a,160/v.t),a=v.a*sc,t=v.t*sc,x=(VW-a)/2,top=(VH-t)/2-10,yb=top+t;
+    var dx=v.c>=v.t?Math.sqrt(v.c*v.c-v.t*v.t)*sc:a/2;dx=Math.min(Math.max(dx,0),a);
+    return poly([[x,yb],[x+a,yb],[x+dx,top]])+line(x+dx,top,x+dx,yb)+
+      L(VW/2,yb+20,'a = '+n(v.a))+L(x+dx+6,(top+yb)/2+5,'t = '+n(v.t),'start')+
+      L(x+dx/2-8,(top+yb)/2,'c = '+n(v.c),'end')+L((x+a+x+dx)/2+8,(top+yb)/2,'b = '+n(v.b),'start');
+  },
+  jajargenjang:function(v,L){
+    var dx0=v.b>=v.t?Math.sqrt(v.b*v.b-v.t*v.t):0;
+    var sc=Math.min(230/(v.a+dx0),150/v.t),a=v.a*sc,t=v.t*sc,dx=dx0*sc;
+    var x=(VW-(a+dx))/2,top=(VH-t)/2-8,yb=top+t;
+    return poly([[x,yb],[x+a,yb],[x+a+dx,top],[x+dx,top]])+line(x+dx,top,x+dx,yb)+
+      L(x+a/2,yb+20,'a = '+n(v.a))+L(x+dx+6,(top+yb)/2+5,'t = '+n(v.t),'start')+
+      L(x+a+dx/2+10,(top+yb)/2,'b = '+n(v.b),'start');
+  },
+  trapesium:function(v,L){
+    var m=Math.max(v.a,v.b),sc=Math.min(230/m,150/v.t),A=v.a*sc,B=v.b*sc,t=v.t*sc;
+    var cx=VW/2,top=(VH-t)/2-8,yb=top+t;
+    return poly([[cx-A/2,yb],[cx+A/2,yb],[cx+B/2,top],[cx-B/2,top]])+line(cx-B/2,top,cx-B/2,yb)+
+      L(cx,yb+20,'a = '+n(v.a))+L(cx,top-8,'b = '+n(v.b))+L(cx-B/2+6,(top+yb)/2+5,'t = '+n(v.t),'start')+
+      L((cx-A/2+cx-B/2)/2-8,(top+yb)/2,'c = '+n(v.c),'end')+L((cx+A/2+cx+B/2)/2+8,(top+yb)/2,'d = '+n(v.d),'start');
+  },
+  belahketupat:function(v,L){
+    var sc=Math.min(230/v.d1,160/v.d2),cx=VW/2,cy=VH/2-6,hw=v.d1*sc/2,hh=v.d2*sc/2;
+    return poly([[cx-hw,cy],[cx,cy-hh],[cx+hw,cy],[cx,cy+hh]])+line(cx-hw,cy,cx+hw,cy)+line(cx,cy-hh,cx,cy+hh)+
+      L(cx+hw/2,cy-7,'d₁ = '+n(v.d1))+L(cx+7,cy+hh/2+5,'d₂ = '+n(v.d2),'start')+
+      L(cx+hw/2+8,cy-hh/2-4,'s = '+n(v.s),'start');
+  },
+  layanglayang:function(v,L){
+    var sc=Math.min(230/v.d1,170/v.d2),hw=v.d1*sc/2,tot=v.d2*sc,ht=.38*tot,cx=VW/2,y0=(VH-tot)/2-6,yc=y0+ht;
+    return poly([[cx,y0],[cx+hw,yc],[cx,y0+tot],[cx-hw,yc]])+line(cx-hw,yc,cx+hw,yc)+line(cx,y0,cx,y0+tot)+
+      L(cx-hw/2,yc-7,'d₁ = '+n(v.d1))+L(cx+7,yc+(tot-ht)/2+5,'d₂ = '+n(v.d2),'start')+
+      L(cx+hw/2+8,(y0+yc)/2-4,'a = '+n(v.a),'start')+L(cx+hw/2+8,(yc+y0+tot)/2+14,'b = '+n(v.b),'start');
+  },
+  lingkaran:function(v,L){
+    var R=80,cx=VW/2,cy=VH/2-6;
+    return '<circle class="sh" cx="'+cx+'" cy="'+cy+'" r="'+R+'"/>'+
+      '<line class="ln" x1="'+cx+'" y1="'+cy+'" x2="'+(cx+R)+'" y2="'+cy+'"/><circle class="dot" cx="'+cx+'" cy="'+cy+'" r="4"/>'+
+      L(cx+R/2,cy-9,'r = '+n(v.r));
+  },
+  kubus:function(v,L){
+    var b=box(v.s,v.s,v.s);
+    return b.svg+L(b.x+b.W/2,b.yB+22,'s = '+n(v.s))+L(b.x+b.W+b.O+8,b.yB-b.O/2,'s','start');
+  },
+  balok:function(v,L){
+    var b=box(v.p,v.t,v.l);
+    return b.svg+L(b.x+b.W/2,b.yB+22,'p = '+n(v.p))+L(b.x-8,(b.yT+b.yB)/2+5,'t = '+n(v.t),'end')+
+      L(b.x+b.W+b.O/2+10,b.yB-b.O/2+16,'l = '+n(v.l),'start');
+  },
+  tabung:function(v,L){
+    var sc=Math.min(200/(2*v.r),165/(v.t+.6*v.r)),rx=v.r*sc,ry=rx*.3,h=v.t*sc,cx=VW/2,yT=(VH-(h+2*ry))/2+ry-4;
+    return '<path class="sh" d="M'+(cx-rx)+' '+yT+'L'+(cx-rx)+' '+(yT+h)+'A'+rx+' '+ry+' 0 0 0 '+(cx+rx)+' '+(yT+h)+'L'+(cx+rx)+' '+yT+'Z"/>'+
+      '<path class="hid" d="M'+(cx-rx)+' '+(yT+h)+'A'+rx+' '+ry+' 0 0 1 '+(cx+rx)+' '+(yT+h)+'"/>'+
+      '<ellipse class="sh sh-top" cx="'+cx+'" cy="'+yT+'" rx="'+rx+'" ry="'+ry+'"/>'+
+      '<line class="ln" x1="'+cx+'" y1="'+yT+'" x2="'+(cx+rx)+'" y2="'+yT+'"/><circle class="dot" cx="'+cx+'" cy="'+yT+'" r="3.5"/>'+
+      L(cx+rx/2,yT-6,'r = '+n(v.r))+L(cx+rx+10,yT+h/2+5,'t = '+n(v.t),'start');
+  },
+  kerucut:function(v,L){
+    var sc=Math.min(190/(2*v.r),165/(v.t+.6*v.r)),rx=v.r*sc,ry=rx*.3,h=v.t*sc,cx=VW/2,yA=(VH-(h+ry))/2-4,yb=yA+h;
+    return '<path class="sh" d="M'+(cx-rx)+' '+yb+'L'+cx+' '+yA+'L'+(cx+rx)+' '+yb+'A'+rx+' '+ry+' 0 0 1 '+(cx-rx)+' '+yb+'Z"/>'+
+      '<path class="hid" d="M'+(cx-rx)+' '+yb+'A'+rx+' '+ry+' 0 0 1 '+(cx+rx)+' '+yb+'"/>'+
+      line(cx,yA,cx,yb)+'<line class="ln" x1="'+cx+'" y1="'+yb+'" x2="'+(cx+rx)+'" y2="'+yb+'"/><circle class="dot" cx="'+cx+'" cy="'+yb+'" r="3.5"/>'+
+      L(cx+8,yA+h/2+5,'t = '+n(v.t),'start')+L(cx+rx/2,yb+ry+18,'r = '+n(v.r))+
+      L(cx+rx/2+10,yA+h/2-2,'s = '+n(v.s),'start');
+  },
+  bola:function(v,L){
+    var R=80,cx=VW/2,cy=VH/2-6;
+    return '<circle class="sh" cx="'+cx+'" cy="'+cy+'" r="'+R+'"/>'+
+      '<path class="hid" d="M'+(cx-R)+' '+cy+'A'+R+' '+(R*.3)+' 0 0 1 '+(cx+R)+' '+cy+'"/>'+
+      '<path class="sh" style="fill:none" d="M'+(cx-R)+' '+cy+'A'+R+' '+(R*.3)+' 0 0 0 '+(cx+R)+' '+cy+'"/>'+
+      '<line class="ln" x1="'+cx+'" y1="'+cy+'" x2="'+(cx+R)+'" y2="'+cy+'"/><circle class="dot" cx="'+cx+'" cy="'+cy+'" r="4"/>'+
+      L(cx+R/2,cy-8,'r = '+n(v.r));
+  },
+  limas:function(v,L){
+    var sc=Math.min(200/(v.s+K*v.s),165/(v.t+K*v.s)),W=v.s*sc,O=K*v.s*sc,H=v.t*sc;
+    var x=(VW-(W+O))/2,yB=(VH-(H+O))/2+H+O-4;
+    var FL=[x,yB],FR=[x+W,yB],BR=[x+W+O,yB-O],BL=[x+O,yB-O],cx=x+(W+O)/2,cy=yB-O/2,ap=[cx,cy-H];
+    return poly([ap,FL,FR])+poly([ap,FR,BR],'sh sh-side')+
+      '<path class="hid" d="M'+ap[0]+' '+ap[1]+'L'+BL[0]+' '+BL[1]+'L'+FL[0]+' '+FL[1]+'M'+BL[0]+' '+BL[1]+'L'+BR[0]+' '+BR[1]+'"/>'+
+      line(ap[0],ap[1],cx,cy)+'<circle class="dot" cx="'+cx+'" cy="'+cy+'" r="3.5"/>'+
+      L(x+W/2,yB+22,'s = '+n(v.s))+L(cx+8,(ap[1]+cy)/2+4,'t = '+n(v.t),'start');
+  },
+  prisma:function(v,L){
+    var sc=Math.min(200/(v.a+K*v.tp),165/(v.b+K*v.tp)),A=v.a*sc,B=v.b*sc,O=K*v.tp*sc;
+    var x=(VW-(A+O))/2,yB=(VH-(B+O))/2+B+O-4;
+    return poly([[x,yB],[x+A,yB],[x,yB-B]])+
+      poly([[x,yB-B],[x+A,yB],[x+A+O,yB-O],[x+O,yB-B-O]],'sh sh-side')+
+      '<path class="hid" d="M'+x+' '+yB+'L'+(x+O)+' '+(yB-O)+'L'+(x+A+O)+' '+(yB-O)+'M'+(x+O)+' '+(yB-O)+'L'+(x+O)+' '+(yB-B-O)+'"/>'+
+      L(x+A/2,yB+22,'a = '+n(v.a))+L(x-8,yB-B/2+5,'b = '+n(v.b),'end')+
+      L(x+A+O/2+10,yB-O/2+16,'tp = '+n(v.tp),'start');
+  }
+};
+
+/* ---------- Data bentuk ---------- */
+var SHAPES=[
+ {id:'persegi',cat:'datar',name:'Persegi',desc:'Empat sisi sama panjang dan empat sudut siku-siku.',
+  fields:[['s','Sisi (s)',5]],
+  F:[F('Luas','s × s',function(v){return n(v.s)+' × '+n(v.s);},function(v){return v.s*v.s;},2),
+     F('Keliling','4 × s',function(v){return '4 × '+n(v.s);},function(v){return 4*v.s;},1)]},
+ {id:'persegipanjang',cat:'datar',name:'Persegi panjang',desc:'Dua pasang sisi berhadapan sama panjang dan empat sudut siku-siku.',
+  fields:[['p','Panjang (p)',8],['l','Lebar (l)',5]],
+  F:[F('Luas','p × l',function(v){return n(v.p)+' × '+n(v.l);},function(v){return v.p*v.l;},2),
+     F('Keliling','2 × (p + l)',function(v){return '2 × ('+n(v.p)+' + '+n(v.l)+')';},function(v){return 2*(v.p+v.l);},1)]},
+ {id:'segitiga',cat:'datar',name:'Segitiga',desc:'Tiga sisi dan tiga sudut. Tinggi ditarik tegak lurus dari alas.',
+  fields:[['a','Alas (a)',6],['t','Tinggi (t)',4],['b','Sisi kanan (b)',5],['c','Sisi kiri (c)',5]],
+  F:[F('Luas','½ × a × t',function(v){return '½ × '+n(v.a)+' × '+n(v.t);},function(v){return .5*v.a*v.t;},2),
+     F('Keliling','a + b + c',function(v){return n(v.a)+' + '+n(v.b)+' + '+n(v.c);},function(v){return v.a+v.b+v.c;},1)]},
+ {id:'jajargenjang',cat:'datar',name:'Jajar genjang',desc:'Sisi berhadapan sejajar dan sama panjang, sudut berhadapan sama besar.',
+  fields:[['a','Alas (a)',8],['t','Tinggi (t)',4],['b','Sisi miring (b)',5]],
+  F:[F('Luas','a × t',function(v){return n(v.a)+' × '+n(v.t);},function(v){return v.a*v.t;},2),
+     F('Keliling','2 × (a + b)',function(v){return '2 × ('+n(v.a)+' + '+n(v.b)+')';},function(v){return 2*(v.a+v.b);},1)]},
+ {id:'trapesium',cat:'datar',name:'Trapesium',desc:'Memiliki tepat sepasang sisi sejajar (a dan b).',
+  fields:[['a','Sejajar bawah (a)',10],['b','Sejajar atas (b)',4],['t','Tinggi (t)',4],['c','Kaki kiri (c)',5],['d','Kaki kanan (d)',5]],
+  F:[F('Luas','½ × (a + b) × t',function(v){return '½ × ('+n(v.a)+' + '+n(v.b)+') × '+n(v.t);},function(v){return .5*(v.a+v.b)*v.t;},2),
+     F('Keliling','a + b + c + d',function(v){return n(v.a)+' + '+n(v.b)+' + '+n(v.c)+' + '+n(v.d);},function(v){return v.a+v.b+v.c+v.d;},1)]},
+ {id:'belahketupat',cat:'datar',name:'Belah ketupat',desc:'Empat sisi sama panjang, kedua diagonalnya berpotongan tegak lurus.',
+  fields:[['d1','Diagonal 1 (d₁)',8],['d2','Diagonal 2 (d₂)',6],['s','Sisi (s)',5]],
+  F:[F('Luas','½ × d₁ × d₂',function(v){return '½ × '+n(v.d1)+' × '+n(v.d2);},function(v){return .5*v.d1*v.d2;},2),
+     F('Keliling','4 × s',function(v){return '4 × '+n(v.s);},function(v){return 4*v.s;},1)]},
+ {id:'layanglayang',cat:'datar',name:'Layang-layang',desc:'Dua pasang sisi berdekatan sama panjang (a dan b).',
+  fields:[['d1','Diagonal 1 (d₁)',8],['d2','Diagonal 2 (d₂)',8],['a','Sisi pendek (a)',5],['b','Sisi panjang (b)',6.4]],
+  F:[F('Luas','½ × d₁ × d₂',function(v){return '½ × '+n(v.d1)+' × '+n(v.d2);},function(v){return .5*v.d1*v.d2;},2),
+     F('Keliling','2 × (a + b)',function(v){return '2 × ('+n(v.a)+' + '+n(v.b)+')';},function(v){return 2*(v.a+v.b);},1)]},
+ {id:'lingkaran',cat:'datar',name:'Lingkaran',desc:'Kumpulan titik yang jaraknya sama dari titik pusat.',usesPi:true,
+  fields:[['r','Jari-jari (r)',7]],
+  F:[F('Luas','π × r<sup>2</sup>',function(v){return pi().s+' × '+n(v.r)+'²';},function(v){return pi().v*v.r*v.r;},2),
+     F('Keliling','2 × π × r',function(v){return '2 × '+pi().s+' × '+n(v.r);},function(v){return 2*pi().v*v.r;},1),
+     F('Diameter','2 × r',function(v){return '2 × '+n(v.r);},function(v){return 2*v.r;},1)]},
+
+ {id:'kubus',cat:'ruang',name:'Kubus',desc:'Enam sisi berbentuk persegi yang sama besar.',
+  fields:[['s','Rusuk (s)',4]],
+  F:[F('Volume','s × s × s',function(v){return n(v.s)+' × '+n(v.s)+' × '+n(v.s);},function(v){return v.s*v.s*v.s;},3),
+     F('Luas permukaan','6 × s<sup>2</sup>',function(v){return '6 × '+n(v.s)+'²';},function(v){return 6*v.s*v.s;},2)]},
+ {id:'balok',cat:'ruang',name:'Balok',desc:'Enam sisi berbentuk persegi panjang; sisi berhadapan sama besar.',
+  fields:[['p','Panjang (p)',6],['l','Lebar (l)',4],['t','Tinggi (t)',3]],
+  F:[F('Volume','p × l × t',function(v){return n(v.p)+' × '+n(v.l)+' × '+n(v.t);},function(v){return v.p*v.l*v.t;},3),
+     F('Luas permukaan','2 × (p×l + p×t + l×t)',function(v){return '2 × ('+n(v.p)+'×'+n(v.l)+' + '+n(v.p)+'×'+n(v.t)+' + '+n(v.l)+'×'+n(v.t)+')';},function(v){return 2*(v.p*v.l+v.p*v.t+v.l*v.t);},2)]},
+ {id:'tabung',cat:'ruang',name:'Tabung',desc:'Dua alas berbentuk lingkaran dan satu selimut melengkung.',usesPi:true,
+  fields:[['r','Jari-jari (r)',7],['t','Tinggi (t)',10]],
+  F:[F('Volume','π × r<sup>2</sup> × t',function(v){return pi().s+' × '+n(v.r)+'² × '+n(v.t);},function(v){return pi().v*v.r*v.r*v.t;},3),
+     F('Luas permukaan','2 × π × r × (r + t)',function(v){return '2 × '+pi().s+' × '+n(v.r)+' × ('+n(v.r)+' + '+n(v.t)+')';},function(v){return 2*pi().v*v.r*(v.r+v.t);},2),
+     F('Luas selimut','2 × π × r × t',function(v){return '2 × '+pi().s+' × '+n(v.r)+' × '+n(v.t);},function(v){return 2*pi().v*v.r*v.t;},2)]},
+ {id:'kerucut',cat:'ruang',name:'Kerucut',desc:'Alas berbentuk lingkaran dan satu titik puncak. Garis pelukis (s) dihitung otomatis.',usesPi:true,
+  derive:function(v){return {r:v.r,t:v.t,s:Math.sqrt(v.r*v.r+v.t*v.t)};},
+  fields:[['r','Jari-jari (r)',3],['t','Tinggi (t)',4]],
+  F:[F('Garis pelukis (s)','√(r<sup>2</sup> + t<sup>2</sup>)',function(v){return '√('+n(v.r)+'² + '+n(v.t)+'²)';},function(v){return v.s;},1),
+     F('Volume','⅓ × π × r<sup>2</sup> × t',function(v){return '⅓ × '+pi().s+' × '+n(v.r)+'² × '+n(v.t);},function(v){return pi().v*v.r*v.r*v.t/3;},3),
+     F('Luas permukaan','π × r × (r + s)',function(v){return pi().s+' × '+n(v.r)+' × ('+n(v.r)+' + '+n(v.s)+')';},function(v){return pi().v*v.r*(v.r+v.s);},2),
+     F('Luas selimut','π × r × s',function(v){return pi().s+' × '+n(v.r)+' × '+n(v.s);},function(v){return pi().v*v.r*v.s;},2)]},
+ {id:'bola',cat:'ruang',name:'Bola',desc:'Semua titik pada permukaannya berjarak sama dari pusat.',usesPi:true,
+  fields:[['r','Jari-jari (r)',7]],
+  F:[F('Volume','4/3 × π × r<sup>3</sup>',function(v){return '4/3 × '+pi().s+' × '+n(v.r)+'³';},function(v){return 4/3*pi().v*v.r*v.r*v.r;},3),
+     F('Luas permukaan','4 × π × r<sup>2</sup>',function(v){return '4 × '+pi().s+' × '+n(v.r)+'²';},function(v){return 4*pi().v*v.r*v.r;},2)]},
+ {id:'limas',cat:'ruang',name:'Limas segi empat',desc:'Alas berbentuk persegi dan empat sisi tegak berbentuk segitiga. Tinggi sisi tegak (ts) dihitung otomatis.',
+  derive:function(v){return {s:v.s,t:v.t,ts:Math.sqrt(v.t*v.t+(v.s/2)*(v.s/2))};},
+  fields:[['s','Sisi alas (s)',6],['t','Tinggi limas (t)',4]],
+  F:[F('Tinggi sisi tegak (ts)','√(t<sup>2</sup> + (s/2)<sup>2</sup>)',function(v){return '√('+n(v.t)+'² + ('+n(v.s)+'/2)²)';},function(v){return v.ts;},1),
+     F('Volume','⅓ × s<sup>2</sup> × t',function(v){return '⅓ × '+n(v.s)+'² × '+n(v.t);},function(v){return v.s*v.s*v.t/3;},3),
+     F('Luas permukaan','s<sup>2</sup> + 2 × s × ts',function(v){return n(v.s)+'² + 2 × '+n(v.s)+' × '+n(v.ts);},function(v){return v.s*v.s+2*v.s*v.ts;},2)]},
+ {id:'prisma',cat:'ruang',name:'Prisma segitiga siku-siku',desc:'Alas dan tutup berbentuk segitiga siku-siku. Sisi miring (c) dihitung otomatis.',
+  derive:function(v){return {a:v.a,b:v.b,tp:v.tp,c:Math.sqrt(v.a*v.a+v.b*v.b)};},
+  fields:[['a','Alas segitiga (a)',3],['b','Tinggi segitiga (b)',4],['tp','Tinggi prisma (tp)',10]],
+  F:[F('Sisi miring (c)','√(a<sup>2</sup> + b<sup>2</sup>)',function(v){return '√('+n(v.a)+'² + '+n(v.b)+'²)';},function(v){return v.c;},1),
+     F('Volume','½ × a × b × tp',function(v){return '½ × '+n(v.a)+' × '+n(v.b)+' × '+n(v.tp);},function(v){return .5*v.a*v.b*v.tp;},3),
+     F('Luas permukaan','(a × b) + (a + b + c) × tp',function(v){return '('+n(v.a)+' × '+n(v.b)+') + ('+n(v.a)+' + '+n(v.b)+' + '+n(v.c)+') × '+n(v.tp);},function(v){return v.a*v.b+(v.a+v.b+v.c)*v.tp;},2)]}
+];
+var BYID={};SHAPES.forEach(function(s){BYID[s.id]=s;});
+
+/* ---------- Gambar helper ---------- */
+function drawShape(shape,values,labels){
+  var v={};
+  shape.fields.forEach(function(f){var x=num(values[f[0]]);v[f[0]]=pos(x)?x:f[2];});
+  if(shape.derive){v=shape.derive(v);}
+  var L=labels?function(x,y,t,a){return '<text class="dl" x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'">'+t+'</text>';}:function(){return '';};
+  return DRAW[shape.id](v,L);
+}
+function iconSVG(shape){
+  var vals={};shape.fields.forEach(function(f){vals[f[0]]=String(f[2]);});
+  return '<svg class="icon" viewBox="0 0 360 260" aria-hidden="true">'+drawShape(shape,vals,false)+'</svg>';
+}
+function curVals(shape){
+  if(!state.vals[shape.id]){var o={};shape.fields.forEach(function(f){o[f[0]]=String(f[2]).replace('.',',');});state.vals[shape.id]=o;}
+  return state.vals[shape.id];
+}
+function unitText(u){var x=state.unit;return u===1?x:x+(u===2?'²':'³');}
+
+/* ---------- Render ---------- */
+var $=function(id){return document.getElementById(id);};
+
+function matches(s){return !state.q||s.name.toLowerCase().indexOf(state.q.toLowerCase())>-1;}
+
+function renderList(){
+  var items=SHAPES.filter(function(s){return s.cat===state.view&&matches(s);});
+  var ul=$('list');
+  if(!items.length){ul.innerHTML='<li class="empty">Bentuk tidak ditemukan. Coba kata lain.</li>';return;}
+  ul.innerHTML=items.map(function(s){
+    return '<li><button class="item" data-id="'+s.id+'"'+(s.id===state.id?' aria-current="true"':'')+'>'+iconSVG(s)+'<span>'+s.name+'</span></button></li>';
+  }).join('');
+}
+
+function renderDetail(){
+  var s=BYID[state.id],vals=curVals(s);
+  var fields=s.fields.map(function(f){
+    return '<div class="field"><label for="f-'+f[0]+'">'+f[1]+'</label>'+
+      '<input id="f-'+f[0]+'" data-k="'+f[0]+'" type="text" inputmode="decimal" autocomplete="off" value="'+vals[f[0]]+'" aria-describedby="e-'+f[0]+'">'+
+      '<div class="err" id="e-'+f[0]+'" aria-live="polite"></div></div>';
+  }).join('');
+  var piSeg='';
+  if(s.usesPi){
+    piSeg='<div><span class="lab">Nilai π</span><span class="seg" id="piSeg">'+
+      ['3.14','22/7','pi'].map(function(k){return '<button type="button" data-pi="'+k+'" aria-pressed="'+(state.pi===k)+'">'+PIS[k].label+'</button>';}).join('')+'</span></div>';
+  }
+  var unitSel='<div><label for="unit">Satuan</label><select id="unit">'+
+    ['mm','cm','dm','m','km'].map(function(u){return '<option'+(u===state.unit?' selected':'')+'>'+u+'</option>';}).join('')+'</select></div>';
+  $('detail').innerHTML=
+    '<h2>'+s.name+'</h2><p class="desc">'+s.desc+'</p>'+
+    '<div class="stage"><figure><div class="fig"><svg id="fig" viewBox="0 0 360 260" role="img" aria-label="Gambar '+s.name+'"></svg></div>'+
+    '<figcaption>Gambar skematis, mengikuti perbandingan angka yang kamu isi.</figcaption></figure>'+
+    '<div><h3>Isi ukuran</h3><div class="fields">'+fields+'</div><div class="opts">'+unitSel+piSeg+'</div></div></div>'+
+    '<div class="results"><h3>Rumus dan hasil</h3><div class="rgrid" id="results"></div></div>';
+  updateResults();
+}
+
+function updateResults(){
+  var s=BYID[state.id],vals=curVals(s),v={},ok=true;
+  s.fields.forEach(function(f){
+    var x=num(vals[f[0]]),err=$('e-'+f[0]),inp=$('f-'+f[0]);
+    var bad=!pos(x);
+    if(bad){ok=false;}
+    var msg='';
+    if(bad){msg=String(vals[f[0]]).trim()===''?'Isi angka dulu.':'Isi angka lebih dari 0.';}
+    err.textContent=msg;
+    inp.setAttribute('aria-invalid',bad?'true':'false');
+    v[f[0]]=x;
+  });
+  $('fig').innerHTML=drawShape(s,vals,true);
+  var ev=ok&&s.derive?s.derive(v):v;
+  $('results').innerHTML=s.F.map(function(r){
+    if(!ok){
+      return '<div class="res off"><div class="k">'+r.k+'</div><div class="f">'+r.h+'</div><div class="v">Isi semua ukuran dengan angka lebih dari 0.</div></div>';
+    }
+    var val=r.f(ev);
+    return '<div class="res"><div class="k">'+r.k+'</div><div class="f">'+r.h+'</div>'+
+      '<div class="s">= '+r.s(ev)+'</div><div class="v"><span>'+n(val)+' '+unitText(r.u)+'</span></div></div>';
+  }).join('');
+}
+
+function renderAll(){
+  var items=SHAPES.filter(matches);
+  $('allGrid').innerHTML=items.length?items.map(function(s){
+    var rows=s.F.map(function(r){return '<div class="row"><dt>'+r.k+': </dt><dd>'+r.h+'</dd></div>';}).join('');
+    return '<button class="mini" data-id="'+s.id+'"><div class="hd">'+iconSVG(s)+'<div><div class="nm">'+s.name+'</div><div class="cat badge-'+s.cat+'">'+(s.cat==='datar'?'Bangun datar':'Bangun ruang')+'</div></div></div><dl>'+rows+'</dl></button>';
+  }).join(''):'<p class="empty">Bentuk tidak ditemukan. Coba kata lain.</p>';
+}
+
+function setView(view){
+  state.view=view;
+  document.body.setAttribute('data-view',view);
+  document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-selected',String(t.getAttribute('data-view')===view));});
+  var all=view==='semua';
+  $('shapeView').hidden=all;$('allView').hidden=!all;
+  if(all){renderAll();return;}
+  var cur=BYID[state.id];
+  if(!cur||cur.cat!==view){
+    var first=SHAPES.filter(function(s){return s.cat===view;})[0];
+    state.id=first.id;
+  }
+  renderList();renderDetail();
+}
+
+function openShape(id,pushHash){
+  var s=BYID[id];if(!s){return;}
+  state.id=id;
+  if(pushHash!==false){history.replaceState(null,'','#'+id);}
+  state.q='';$('q').value='';
+  setView(s.cat);
+}
+
+/* ---------- Event ---------- */
+document.querySelector('.tabs').addEventListener('click',function(e){
+  var b=e.target.closest('.tab');if(!b){return;}
+  setView(b.getAttribute('data-view'));
+});
+$('list').addEventListener('click',function(e){
+  var b=e.target.closest('.item');if(!b){return;}
+  openShape(b.getAttribute('data-id'));
+});
+$('allGrid').addEventListener('click',function(e){
+  var b=e.target.closest('.mini');if(!b){return;}
+  openShape(b.getAttribute('data-id'));window.scrollTo({top:0});
+});
+$('detail').addEventListener('input',function(e){
+  var k=e.target.getAttribute('data-k');if(!k){return;}
+  curVals(BYID[state.id])[k]=e.target.value;updateResults();
+});
+$('detail').addEventListener('change',function(e){
+  if(e.target.id==='unit'){state.unit=e.target.value;updateResults();}
+});
+$('detail').addEventListener('click',function(e){
+  var b=e.target.closest('[data-pi]');if(!b){return;}
+  state.pi=b.getAttribute('data-pi');
+  document.querySelectorAll('#piSeg button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
+  updateResults();
+});
+$('q').addEventListener('input',function(e){
+  state.q=e.target.value.trim();
+  if(state.view==='semua'){renderAll();}else{renderList();}
+});
+
+/* ---------- Mulai ---------- */
+var h=location.hash.replace('#','');
+if(BYID[h]){state.id=h;state.view=BYID[h].cat;}
+setView(state.view);
+})();
+</script>
+</body>
+</html>
